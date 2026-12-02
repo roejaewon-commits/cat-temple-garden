@@ -89,6 +89,18 @@ export function playJump() {
   o.stop(t + 0.15);
 }
 
+export function playLand(impact: number) {
+  noiseBurst(0.12, 380, 0.12 + impact * 0.25);
+}
+
+export function playHint() {
+  const c = ensure();
+  if (!c) return;
+  const t = c.currentTime;
+  tone(660, t, 0.35, 'sine', 0.1);
+  tone(880, t + 0.09, 0.45, 'sine', 0.08);
+}
+
 export function playSplash() {
   noiseBurst(0.35, 900, 0.25);
 }

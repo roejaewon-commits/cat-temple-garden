@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-import { useGame } from '../store/gameStore';
+import { DIFFICULTY, useGame } from '../store/gameStore';
 import { formatTime } from '../utils/math';
 
 export function VictoryScreen({ onRestart, onTitle }: { onRestart: () => void; onTitle: () => void }) {
   const finalTime = useGame((s) => s.finalTime);
-  const best = useGame((s) => s.bestTime);
+  const difficulty = useGame((s) => s.difficulty);
+  const best = useGame((s) => s.bestTimes[s.difficulty]);
+  const hintsUsed = useGame((s) => s.hintsUsed);
   const newRecord = useGame((s) => s.newRecord);
   const [show, setShow] = useState(false);
 
@@ -26,8 +28,11 @@ export function VictoryScreen({ onRestart, onTitle }: { onRestart: () => void; o
           </div>
           <div>
             <span>최고 기록</span>
-            <b>{best === null ? '—' : formatTime(best)}</b>
+            <b>{best === undefined ? '—' : formatTime(best)}</b>
           </div>
+        </div>
+        <div className="meta">
+          난이도 {DIFFICULTY[difficulty].label} · 힌트 {hintsUsed}회 사용
         </div>
         {newRecord && <div className="record">🎉 최고 기록 갱신!</div>}
         <button className="primary" onClick={onRestart} autoFocus>

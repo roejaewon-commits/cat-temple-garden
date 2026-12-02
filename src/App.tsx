@@ -9,6 +9,8 @@ import { Player } from './player/Player';
 import { ThirdPersonCamera } from './player/ThirdPersonCamera';
 import { Orbs } from './objects/Orb';
 import { Lanterns } from './objects/Lanterns';
+import { RouteMarkers } from './objects/RouteMarkers';
+import { Scenery } from './effects/Scenery';
 import { SunsetSky } from './effects/SunsetSky';
 import { Lighting } from './effects/Lighting';
 import { Fireflies } from './effects/Fireflies';
@@ -27,6 +29,8 @@ function Scene() {
       <Lighting />
       <World />
       <Lanterns />
+      <RouteMarkers />
+      <Scenery />
       <Orbs />
       <Player />
       <ThirdPersonCamera />

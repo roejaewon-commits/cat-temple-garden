@@ -85,7 +85,12 @@ export function meshChunk(world: VoxelWorld, cx: number, cz: number) {
             if (waterTop && c.pos[1] === 1) py -= WATER_DROP;
             out.positions.push(x + c.pos[0], py, z + c.pos[2]);
             out.normals.push(dx, dy, dz);
-            out.uvs.push(c.uv[0] ? u1 : u0, c.uv[1] ? v1 : v0);
+            if (isWater) {
+              // 물은 전용 반복 텍스처를 월드 좌표로 입힘 (흐르는 물결 애니메이션용)
+              const wx = x + c.pos[0], wz = z + c.pos[2];
+              if (dy !== 0) out.uvs.push(wx * 0.25, wz * 0.25);
+              else out.uvs.push((dx !== 0 ? wz : wx) * 0.25, py * 0.25);
+            } else out.uvs.push(c.uv[0] ? u1 : u0, c.uv[1] ? v1 : v0);
 
             let level = 3;
             if (!isWater) {

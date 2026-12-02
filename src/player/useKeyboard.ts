@@ -6,6 +6,8 @@ export const keys = {
   right: false,
   sprint: false,
   jump: false,
+  camLeft: false,
+  camRight: false,
   /** 점프 버퍼: 키를 누른 시각 */
   jumpPressedAt: -1,
 };
@@ -17,10 +19,12 @@ const MAP: Record<string, keyof typeof keys | undefined> = {
   KeyD: 'right', ArrowRight: 'right',
   ShiftLeft: 'sprint', ShiftRight: 'sprint',
   Space: 'jump',
+  KeyQ: 'camLeft',
+  KeyE: 'camRight',
 };
 
 export function resetKeys() {
-  keys.forward = keys.back = keys.left = keys.right = keys.sprint = keys.jump = false;
+  keys.forward = keys.back = keys.left = keys.right = keys.sprint = keys.jump = keys.camLeft = keys.camRight = false;
   keys.jumpPressedAt = -1;
 }
 
@@ -31,7 +35,9 @@ const extraHandlers = new Set<Handler>();
 /** 일시정지 등 화면 단위 단축키를 등록 */
 export function onKeyDown(fn: Handler) {
   extraHandlers.add(fn);
-  return () => extraHandlers.delete(fn);
+  return () => {
+    extraHandlers.delete(fn);
+  };
 }
 
 export function installKeyboard() {

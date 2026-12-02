@@ -7,6 +7,22 @@ export type Vec3 = [number, number, number];
 export interface OrbDef {
   name: string;
   pos: Vec3;
+  /** H키 힌트 문구 */
+  hint: string;
+}
+
+/** 오르는 길 시작점 마커 (해당 구슬을 모으기 전까지 표시) */
+export interface RouteMarker {
+  orb: number;
+  pos: Vec3;
+}
+
+/** 가까이 가면 화면에 뜨는 안내 문구 */
+export interface TipZone {
+  orb: number;
+  pos: Vec3;
+  radius: number;
+  text: string;
 }
 
 export interface WorldBuild {
@@ -14,6 +30,10 @@ export interface WorldBuild {
   /** 석등 발광체 중심 좌표 */
   lanterns: Vec3[];
   orbs: OrbDef[];
+  routes: RouteMarker[];
+  tips: TipZone[];
+  /** 꽃 장식 (x, y, z, 색 번호) */
+  flowers: [number, number, number, number][];
   spawn: Vec3;
 }
 
@@ -287,16 +307,44 @@ function buildWorld(): WorldBuild {
   lantern(36, 88);
 
   const orbs: OrbDef[] = [
-    { name: '정문 앞 광장', pos: [48.5, 7, 75.5] },
-    { name: '연못 징검다리', pos: [24, 8, 62] },
-    { name: '큰 벚나무 아래', pos: [72.5, 7, 64.5] },
-    { name: '석등 길 끝', pos: [87.5, 11, 35.5] },
-    { name: '사원 지붕 위', pos: [48.5, 24, 25.5] },
-    { name: '대나무 숲 미로', pos: mazeOrb },
-    { name: '뒷산 종루', pos: [82.5, 24, 10.5] },
+    { name: '정문 앞 광장', pos: [48.5, 7, 75.5], hint: '정문을 지나 곧장 북쪽 광장 한가운데에 있어요.' },
+    { name: '연못 징검다리', pos: [24, 8, 62], hint: '연못 동쪽 물가에서 이끼 낀 돌을 Space로 하나씩 건너뛰세요. 가운데 돌 위에 있어요.' },
+    { name: '큰 벚나무 아래', pos: [72.5, 7, 64.5], hint: '동쪽 벚나무 숲에서 가장 큰 나무의 가지 아래를 살펴보세요.' },
+    { name: '석등 길 끝', pos: [87.5, 11, 35.5], hint: '정문 오른쪽 길 끝의 석등 돌길에 올라 북쪽으로! 마지막 4칸 틈은 Shift(질주)+Space로 넘으세요.' },
+    { name: '사원 지붕 위', pos: [48.5, 24, 25.5], hint: '사원 앞 오른쪽의 나무 상자 계단으로 처마에 오른 뒤, 계단식 기와지붕을 한 칸씩 점프하세요.' },
+    { name: '대나무 숲 미로', pos: mazeOrb, hint: '사원 서쪽 대나무 숲 미로의 동쪽 입구로 들어가 가장 깊은 곳까지. 나침반 마커를 따라가세요.' },
+    { name: '뒷산 종루', pos: [82.5, 24, 10.5], hint: '북동쪽 언덕 위, 종루 동쪽의 낮은 돌기둥부터 밟고 돌아 올라가세요. 북쪽 4칸 틈은 질주 점프!' },
   ];
 
-  return { world: w, lanterns, orbs, spawn: [48.5, BASE, 91.5] };
+  const routes: RouteMarker[] = [
+    { orb: 1, pos: [34.5, 6, 61.5] },
+    { orb: 3, pos: [87.5, 6, 86] },
+    { orb: 4, pos: [62.5, 8, 35.5] },
+    { orb: 5, pos: [30.5, 6, 35] },
+    { orb: 6, pos: [89, 16, 15] },
+  ];
+
+  const tips: TipZone[] = [
+    { orb: 1, pos: [33, 6, 62], radius: 5, text: '돌 위로 Space 점프! 물에 빠지면 마지막으로 서 있던 곳으로 돌아와요' },
+    { orb: 3, pos: [87.5, 6, 86], radius: 4, text: '석등 길 입구 — 계단을 점프로 올라 북쪽 끝까지 가세요' },
+    { orb: 3, pos: [87.5, 10, 44.5], radius: 3, text: '4칸 틈! Shift(질주)를 누른 채 달리다 Space로 멀리 뛰세요' },
+    { orb: 4, pos: [60, 8, 36], radius: 6, text: '나무 상자를 밟고 처마로! 지붕은 한 칸씩 점프해 꼭대기까지' },
+    { orb: 5, pos: [30.5, 6, 35], radius: 4, text: '대나무 숲 미로 입구 — 나침반의 구슬 마커를 따라가세요' },
+    { orb: 6, pos: [88.5, 15, 15.5], radius: 4.5, text: '돌기둥을 하나씩 밟고 종루를 돌아 올라가세요' },
+    { orb: 6, pos: [84.5, 20, 2.5], radius: 2.5, text: '4칸 틈! Shift + Space 질주 점프로 서쪽 기둥까지' },
+    { orb: 6, pos: [77.5, 22, 10.5], radius: 2.5, text: '마지막! 종루 바닥으로 점프해 종 아래의 구슬을 얻으세요' },
+  ];
+
+  // 잔디 위 꽃 장식
+  const flowers: [number, number, number, number][] = [];
+  for (let z = 1; z < SIZE_Z - 1; z++)
+    for (let x = 1; x < SIZE_X - 1; x++) {
+      const g = ground(x, z);
+      if (w.getBlock(x, g - 1, z) !== B.GRASS || rnd() > 0.07) continue;
+      flowers.push([x + 0.2 + rnd() * 0.6, g, z + 0.2 + rnd() * 0.6, Math.floor(rnd() * 4)]);
+    }
+
+  return { world: w, lanterns, orbs, routes, tips, flowers, spawn: [48.5, BASE, 91.5] };
 }
 
 let cached: WorldBuild | null = null;

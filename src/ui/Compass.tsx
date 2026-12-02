@@ -51,7 +51,10 @@ export function Compass() {
           if (r < -HALF_FOV) { r = -HALF_FOV; arrow = '◀ '; }
           marker.current.style.opacity = '1';
           marker.current.style.transform = `translateX(${(r / HALF_FOV) * HALF_W}px) translateX(-50%)`;
-          markerText.current.textContent = `${arrow.startsWith('◀') ? arrow : ''}${Math.round(bestD)}m${arrow.startsWith(' ') ? arrow : ''}`;
+          const dy = o[1] - (p.y + 1);
+          const height = dy > 1.5 ? ` ▲${Math.round(dy)}` : dy < -1.5 ? ` ▼${Math.round(-dy)}` : '';
+          markerText.current.textContent = `${arrow.startsWith('◀') ? arrow : ''}${Math.round(bestD)}m${height}${arrow.startsWith(' ') ? arrow : ''}`;
+          markerText.current.title = dy > 1.5 ? '구슬이 위쪽에 있어요' : '';
         }
       }
       raf = requestAnimationFrame(tick);

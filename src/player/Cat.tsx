@@ -39,11 +39,23 @@ export function Cat() {
   const earL = useRef<THREE.Mesh>(null);
   const earR = useRef<THREE.Mesh>(null);
   const legs = [useRef<THREE.Group>(null), useRef<THREE.Group>(null), useRef<THREE.Group>(null), useRef<THREE.Group>(null)];
+  const root = useRef<THREE.Group>(null);
   const phase = useRef(0);
   const time = useRef(0);
 
-  useFrame((_, dt) => {
+  useFrame(({ clock }, dt) => {
     time.current += dt;
+    // 착지 찌그러짐 · 점프 늘어남 · 질주 기울기
+    if (root.current) {
+      const sinceLand = clock.elapsedTime - playerState.landAt;
+      const sinceJump = clock.elapsedTime - playerState.jumpAt;
+      let sq = 0;
+      if (sinceLand < 0.25) sq = -Math.sin((sinceLand / 0.25) * Math.PI) * 0.22 * playerState.landImpact;
+      if (sinceJump < 0.2) sq += Math.sin((sinceJump / 0.2) * Math.PI) * 0.12;
+      root.current.scale.set(1 - sq * 0.6, 1 + sq, 1 - sq * 0.6);
+      const lean = playerState.sprinting && playerState.onGround ? -0.12 : 0;
+      root.current.rotation.x += (lean - root.current.rotation.x) * Math.min(1, dt * 8);
+    }
     const t = time.current;
     const moving = Math.min(playerState.speed / 4.5, 1.6);
     phase.current += dt * (4 + playerState.speed * 1.9);
@@ -70,7 +82,7 @@ export function Cat() {
   });
 
   return (
-    <group>
+    <group ref={root}>
       <Leg legRef={legs[0]} x={-0.14} z={-0.22} />
       <Leg legRef={legs[1]} x={0.14} z={-0.22} />
       <Leg legRef={legs[2]} x={-0.14} z={0.22} />

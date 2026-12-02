@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { useGame } from '../store/gameStore';
+import { DIFFICULTY, useGame } from '../store/gameStore';
 import { playerState } from '../player/playerState';
 import { playPickup } from '../audio/sound';
 import { ORBS } from './orbPositions';
 
-const PICK_RADIUS = 1.15;
 const ABSORB_TIME = 0.45;
 
 const coreGeo = new THREE.IcosahedronGeometry(0.28, 2);
@@ -45,7 +44,8 @@ function Orb({ index }: { index: number }) {
   useFrame(({ clock }, dt) => {
     const g = group.current;
     if (!g) return;
-    const { phase, collected, collectOrb } = useGame.getState();
+    const { phase, collected, collectOrb, difficulty } = useGame.getState();
+    const pick = DIFFICULTY[difficulty].pickRadius;
     if (absorb.current >= 0) {
       // 고양이 쪽으로 빨려 들어가며 작아짐
       absorb.current += dt;
@@ -69,7 +69,7 @@ function Orb({ index }: { index: number }) {
     if (phase === 'playing') {
       const p = playerState.pos;
       const dx = p.x - g.position.x, dy = p.y + 0.6 - g.position.y, dz = p.z - g.position.z;
-      if (dx * dx + dy * dy + dz * dz < PICK_RADIUS * PICK_RADIUS) {
+      if (dx * dx + dy * dy + dz * dz < pick * pick) {
         absorb.current = 0;
         playPickup();
         collectOrb(index, def.name);

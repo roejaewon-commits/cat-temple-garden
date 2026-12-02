@@ -124,3 +124,30 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; margin: 0 2px; b
   .card h1 { font-size: 24px; }
   .controls-hint { display: none; }
 }
+
+/* ── 힌트·안내 ── */
+.hint-panel {
+  position: absolute; top: 76px; left: 50%; transform: translateX(-50%);
+  width: 460px; max-width: calc(100vw - 32px); padding: 12px 16px; display: flex; flex-direction: column; gap: 4px;
+  background: var(--panel-strong); border-color: rgba(255, 211, 138, 0.45); font-size: 14px; line-height: 1.55;
+  animation: hintIn 7s ease forwards;
+}
+.hint-title { color: #ffd38a; font-weight: 700; }
+@keyframes hintIn { 0% { opacity: 0; transform: translate(-50%, -8px); } 5% { opacity: 1; transform: translate(-50%, 0); } 90% { opacity: 1; } 100% { opacity: 0; } }
+.tip-line {
+  position: absolute; bottom: 92px; left: 50%; transform: translate(-50%, 8px); max-width: calc(100vw - 32px);
+  padding: 9px 18px; border-radius: 999px; background: rgba(60, 30, 20, 0.78); border: 1px solid rgba(255, 190, 110, 0.5);
+  color: #ffe6c2; font-weight: 600; font-size: 15px; text-align: center; opacity: 0; transition: opacity .3s, transform .3s;
+}
+.tip-line.show { opacity: 1; transform: translate(-50%, 0); }
+.respawn-fade { position: absolute; inset: 0; background: #1d1433; animation: respawn .6s ease-out forwards; }
+@keyframes respawn { 0% { opacity: .85; } 100% { opacity: 0; } }
+
+/* ── 난이도 선택 ── */
+.difficulty { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.card button.diff { display: flex; flex-direction: column; gap: 3px; padding: 10px 8px; font-size: 14px; text-align: center; }
+.card button.diff span { font-weight: 400; font-size: 12px; color: var(--ink-dim); line-height: 1.4; }
+.card button.diff small { font-weight: 500; font-size: 11px; color: var(--ink-dim); font-variant-numeric: tabular-nums; }
+.card button.diff.on { background: rgba(255, 184, 98, 0.18); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.keys .tip { color: #ffd38a; }
+.meta { font-size: 13px; color: var(--ink-dim); }

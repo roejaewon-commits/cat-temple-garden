@@ -14,6 +14,16 @@ export const playerState = {
   pitch: 0.35,
   dist: 5,
   lastSafe: new THREE.Vector3(),
+  /** 발 아래 지면 높이 (착지 그림자용) */
+  groundY: 0,
+  sprinting: false,
+  /** 마지막 착지 시각(초)과 세기 — 착지 연출·먼지 */
+  landAt: -10,
+  landImpact: 0,
+  /** 마지막 점프 시각(초) */
+  jumpAt: -10,
+  /** 카메라가 벽에 밀려 아주 가까울 때 캐릭터를 숨김 */
+  camClose: false,
 };
 
 /** 타이머 (일시정지 중 정지) */

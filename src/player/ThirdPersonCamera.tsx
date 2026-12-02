@@ -5,6 +5,7 @@ import { useGame } from '../store/gameStore';
 import { getWorldBuild } from '../world/worldData';
 import { clamp, damp } from '../utils/math';
 import { playerState } from './playerState';
+import { keys } from './useKeyboard';
 
 const PITCH_MIN = -0.35;
 const PITCH_MAX = 1.25;
@@ -23,16 +24,29 @@ export function ThirdPersonCamera() {
   const look = useRef(new THREE.Vector3());
   const titleT = useRef(0);
   const blend = useRef(0);
+  const camY = useRef(0);
+  const drag = useRef<{ x: number; y: number } | null>(null);
   const tmp = useRef({ target: new THREE.Vector3(), dir: new THREE.Vector3(), want: new THREE.Vector3() });
 
   useEffect(() => {
-    const onMove = (e: MouseEvent) => {
-      if (document.pointerLockElement !== gl.domElement) return;
-      if (useGame.getState().phase !== 'playing') return;
+    const rotate = (dx: number, dy: number) => {
       const sens = useGame.getState().settings.sensitivity;
-      playerState.yaw -= e.movementX * sens;
-      playerState.pitch = clamp(playerState.pitch + e.movementY * sens, PITCH_MIN, PITCH_MAX);
+      playerState.yaw -= dx * sens;
+      playerState.pitch = clamp(playerState.pitch + dy * sens, PITCH_MIN, PITCH_MAX);
     };
+    const onMove = (e: MouseEvent) => {
+      if (useGame.getState().phase !== 'playing') return;
+      if (document.pointerLockElement === gl.domElement) rotate(e.movementX, e.movementY);
+      else if (drag.current) {
+        // 마우스 고정이 안 될 때는 드래그로 시점 회전
+        rotate(e.clientX - drag.current.x, e.clientY - drag.current.y);
+        drag.current = { x: e.clientX, y: e.clientY };
+      }
+    };
+    const onDown = (e: MouseEvent) => (drag.current = { x: e.clientX, y: e.clientY });
+    const onUp = () => (drag.current = null);
+    gl.domElement.addEventListener('mousedown', onDown);
+    window.addEventListener('mouseup', onUp);
     const onWheel = (e: WheelEvent) => {
       if (useGame.getState().phase !== 'playing') return;
       playerState.dist = clamp(playerState.dist + Math.sign(e.deltaY) * 0.5, DIST_MIN, DIST_MAX);
@@ -41,6 +55,8 @@ export function ThirdPersonCamera() {
     gl.domElement.addEventListener('wheel', onWheel, { passive: true });
     return () => {
       document.removeEventListener('mousemove', onMove);
+      gl.domElement.removeEventListener('mousedown', onDown);
+      window.removeEventListener('mouseup', onUp);
       gl.domElement.removeEventListener('wheel', onWheel);
     };
   }, [gl]);
@@ -69,7 +85,23 @@ export function ThirdPersonCamera() {
     }
 
     const p = playerState;
-    target.set(p.pos.x, p.pos.y + 1.1, p.pos.z);
+    // Q/E 키로 시점 회전
+    if (phase === 'playing') {
+      if (keys.camLeft) p.yaw += 2.2 * dt;
+      if (keys.camRight) p.yaw -= 2.2 * dt;
+    }
+    // 점프할 때 카메라가 덜 출렁이도록 높이는 부드럽게 따라감
+    if (blend.current === 0 || Math.abs(camY.current - p.pos.y) > 6) camY.current = p.pos.y;
+    camY.current += (p.pos.y - camY.current) * damp(p.onGround ? 10 : 4, dt);
+    target.set(p.pos.x, camY.current + 1.1, p.pos.z);
+
+    // 질주 시 시야각을 살짝 넓혀 속도감
+    const cam = camera as THREE.PerspectiveCamera;
+    const fov = p.sprinting ? 72 : 65;
+    if (Math.abs(cam.fov - fov) > 0.05) {
+      cam.fov += (fov - cam.fov) * damp(5, dt);
+      cam.updateProjectionMatrix();
+    }
     const cp = Math.cos(p.pitch);
     dir.set(Math.sin(p.yaw) * cp, Math.sin(p.pitch), Math.cos(p.yaw) * cp);
 
@@ -85,6 +117,7 @@ export function ThirdPersonCamera() {
     if (allowed < curDist.current) curDist.current = allowed;
     else curDist.current += (allowed - curDist.current) * damp(4, dt);
 
+    p.camClose = curDist.current < 1.3;
     want.copy(target).addScaledVector(dir, curDist.current);
     // 타이틀에서 넘어올 때는 부드럽게, 이후에는 바로 따라감
     blend.current = Math.min(1, blend.current + dt * 0.8);
