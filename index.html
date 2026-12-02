@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>노을 사원의 장화 고양이</title>
+    <style>
+      html, body, #root { margin: 0; height: 100%; background: #1d1433; overflow: hidden; }
+      #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 16px; background: linear-gradient(#2a1f5c, #c9605a); color: #ffe9d0; font: 600 18px system-ui, sans-serif; z-index: 100;
+        transition: opacity .6s; }
+      #loading .bar { width: 180px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.2); overflow: hidden; }
+      #loading .bar::after { content: ''; display: block; width: 40%; height: 100%; background: #ffd38a; animation: load 1s infinite ease-in-out; }
+      @keyframes load { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+    </style>
+  </head>
+  <body>
+    <div id="loading"><div>노을 사원으로 가는 중…</div><div class="bar"></div></div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
